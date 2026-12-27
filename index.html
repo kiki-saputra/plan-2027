@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan 2027</title>
+<meta name="theme-color" content="#a4491f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="Perencana tujuan tahunan dengan papan 9x9, tindakan harian, hitung mundur, rekap minggu dan bulan, serta jurnal malam. Warna hangat dan kartu membulat.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Figtree:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:linear-gradient(160deg,#fbe0cb,#fbf3ee 45%,#e8e1f7);--card:#ffffffcc;--ink:#2b1c17;--mute:#806b62;--acc:#a4491f;--line:#e4d3ca;--solid:#fff8f3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:linear-gradient(160deg,#3b2117,#181213 45%,#221b33);--card:#ffffff12;--ink:#fbeee6;--mute:#b9a49a;--acc:#f0a577;--line:#ffffff24;--solid:#2a1e1b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:linear-gradient(160deg,#3b2117,#181213 45%,#221b33);--card:#ffffff12;--ink:#fbeee6;--mute:#b9a49a;--acc:#f0a577;--line:#ffffff24;--solid:#2a1e1b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg) fixed;color:var(--ink);font-family:Figtree,system-ui,sans-serif}
+main{max-width:500px;margin:auto;padding:18px 16px 96px}
+h1,h2,.serif{font-family:Newsreader,Georgia,serif}
+h1{margin:0 0 14px;font-size:2.1rem}
+h2{margin:22px 0 8px;font-size:1.25rem}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px}
+.mute{color:var(--mute);font-size:.9rem}
+.big{font-size:2.4rem;color:var(--acc)}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row input{width:22px;height:22px;accent-color:var(--acc)}
+.off{text-decoration:line-through;opacity:.55}
+.wide{width:100%;background:var(--ink);color:var(--solid);border-radius:99px}
+#grid,.blk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#grid.all{gap:5px}.blk{gap:1px}
+.c{aspect-ratio:1;padding:4px;border-radius:14px;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line;background:color-mix(in srgb,var(--h) 22%,var(--solid));font-size:.92rem;line-height:1.2}
+.th{background:var(--h);color:#2b1c17;font-weight:700}
+.mid{background:var(--ink);color:var(--solid);font-family:Newsreader,Georgia,serif}
+.done{background:var(--acc);color:var(--solid)}
+.all .c{font-size:clamp(7px,1.8vw,10px);padding:1px;border-radius:4px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.dot{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:.8rem}
+.dot.on{background:var(--acc);color:var(--solid);border-color:var(--acc)}
+.dot.now{border:2px solid var(--ink)}
+textarea,dialog input:not([type=checkbox]){width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--solid);margin:4px 0 10px}
+nav{position:fixed;left:12px;right:12px;bottom:0;margin:auto;max-width:476px;display:flex;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--solid);border:1px solid var(--line);border-radius:22px 22px 0 0}
+nav button{flex:1;border:0;background:none;padding:10px 2px}
+nav .sel{background:var(--ink);color:var(--solid)}
+dialog{width:min(92vw,380px);border:1px solid var(--line);border-radius:22px;background:var(--solid);color:var(--ink);padding:18px}
+dialog label{display:block}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<dialog id="dlg"></dialog>
+<script>
+const KEY='plan2027',$=i=>document.getElementById(i);
+const names=['Kebiasaan','Target','Skill','Kurangin','Pengalaman','Duit','Hubungan','Bangga'];
+let d={title:'Plan 2027 gua',t:[...names],a:names.map(()=>Array(8).fill('')),c:names.map(()=>Array(8).fill(false))};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.a)d=s}catch(e){}
+d.h=d.h||names.map(()=>Array(8).fill(false));d.log=d.log||{};d.j=d.j||{};d.date=d.date||'2027-12-31';d.why=d.why||'';
+const hue=['#f2b28c','#e9967a','#c9b2ee','#f0c3a0','#e6a9b8','#d9c58b','#b9cbb0','#aebfe3'];
+let tab=0,view=-1,all=false,month=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
+const key=t=>t.toLocaleDateString('sv');
+const ago=n=>{const t=new Date();t.setDate(t.getDate()-n);return t};
+function el(tag,cls,text,...kids){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;e.append(...kids);return e}
+function btn(text,cls,fn){const b=el('button',cls,text);b.onclick=fn;return b}
+const tint=(e,k)=>(e.style.setProperty('--h',hue[k]),e);
+const daily=()=>d.h.flatMap((r,k)=>r.map((on,j)=>on&&d.a[k][j]?{k,j,id:k+'-'+j}:0)).filter(Boolean);
+const streak=()=>{let i=d.log[key(ago(0))]?0:1,n=0;while(d.log[key(ago(i))]){n++;i++}return n};
+function modal(fields,onSave){
+ const box=$('dlg');box.innerHTML='';const get={};
+ fields.forEach(([id,label,type,val])=>{
+  const i=el(type=='area'?'textarea':'input');
+  if(type=='check'){i.type='checkbox';i.checked=val;box.append(el('label','',null,i,' '+label))}
+  else{if(type=='date')i.type='date';i.value=val;box.append(el('label','',label,i))}
+  get[id]=()=>type=='check'?i.checked:i.value.trim();
+ });
+ box.append(el('div','row',null,btn('Batal','',()=>box.close()),btn('Simpan','wide',()=>{onSave(get);save();box.close();draw()})));
+ box.showModal();
+}
+const editGoal=()=>modal([['t','Tujuan utama','text',d.title],['w','Kenapa ini penting','area',d.why],['d','Tanggal target','date',d.date]],g=>{d.title=g.t()||d.title;d.why=g.w();d.date=g.d()||d.date});
+const editTheme=k=>modal([['t','Nama area','text',d.t[k]]],g=>d.t[k]=g.t()||d.t[k]);
+const editAct=(k,j)=>modal([['a','Aksi untuk '+d.t[k],'area',d.a[k][j]],['h','Tindakan harian','check',d.h[k][j]],['c','Sudah selesai','check',d.c[k][j]]],g=>{const v=g.a();d.a[k][j]=v;d.h[k][j]=!!v&&g.h();d.c[k][j]=!!v&&g.c()});
+function today(app){
+ const now=key(new Date()),got=d.log[now]||[],list=daily();
+ const left=Math.max(0,Math.ceil((new Date(d.date+'T00:00')-new Date(now+'T00:00'))/864e5));
+ const filled=d.a.flat().filter(Boolean).length,done=d.c.flat().filter(Boolean).length;
+ const bar=el('div','bar',null,el('i'));bar.firstChild.style.width=(filled?done/filled*100:0)+'%';
+ app.append(el('h1','','Halo, Kiki'),
+  el('div','card',null,el('div','mute','Tujuanmu'),el('h2','',d.title),el('p','mute',d.why),el('p','',left+' hari lagi, '+done+'/'+filled+' aksi selesai'),bar,el('p'),btn('Ubah tujuan','',editGoal)),
+  el('div','card',null,el('span','big serif',streak()),' hari beruntun',el('div','mute',Object.keys(d.log).length+' hari latihan total')));
+ const box=el('div','card',null,el('h2','','Aksi hari ini '+list.filter(x=>got.includes(x.id)).length+'/'+list.length));
+ list.forEach(({k,j,id})=>{
+  const c=el('input');c.type='checkbox';c.checked=got.includes(id);
+  c.onchange=()=>{const s=got.filter(x=>x!==id);if(c.checked)s.push(id);if(s.length)d.log[now]=s;else delete d.log[now];save();draw()};
+  box.append(el('label','row',null,c,el('div','',null,el('div',c.checked?'off':'',d.a[k][j]),el('div','mute',d.t[k]))));
+ });
+ if(!list.length)box.append(el('p','mute','Buka tab Papan, ketuk sebuah aksi, lalu centang "Tindakan harian". Saran: cukup 3.'));
+ app.append(box,btn('Tutup hari ini','wide',()=>{const v=d.j[now]||{};modal([['a','Hari ini ngapain aja?','area',v.a||''],['b','Belajar apa?','area',v.b||''],['c','Besok mau ubah apa?','area',v.c||'']],g=>d.j[now]={a:g.a(),b:g.b(),c:g.c()})}));
+}
+function board(app){
+ const ring=(items,mid)=>[...items.slice(0,4),mid,...items.slice(4)];
+ const block=k=>k<0?ring(d.t.map((n,i)=>tint(btn(n+'\n'+d.c[i].filter(Boolean).length+'/'+d.a[i].filter(Boolean).length,'c th',()=>{if(all)editTheme(i);else{view=i;draw()}}),i)),btn(d.title,'c mid',editGoal))
+  :ring(d.a[k].map((x,j)=>tint(btn(x||'+',d.c[k][j]?'c done':'c',()=>editAct(k,j)),k)),tint(btn(d.t[k],'c th',()=>editTheme(k)),k));
+ const g=el('div',all?'all':'');g.id='grid';
+ if(all)ring([0,1,2,3,4,5,6,7],-1).forEach(k=>g.append(el('div','blk',null,...block(k))));else g.append(...block(view));
+ const bar=el('p','');
+ if(view>=0&&!all)bar.append(btn('Kembali','',()=>{view=-1;draw()}),' ');
+ bar.append(btn(all?'Tampilan fokus':'Lihat 9×9','',()=>{all=!all;view=-1;draw()}));
+ app.append(el('h1','','Papan'),bar,g,el('p'),btn('Isi kotak kosong dengan templat','',()=>{
+  [['Tidur teratur','Baca 10 halaman','Olahraga'],['Tulis 1 tujuan utama','Cek progres bulanan'],['Belajar 30 menit','Latihan praktik'],['Batasi scrolling','Jangan menunda'],['Coba hal baru','Jalan-jalan'],['Catat pengeluaran','Sisihkan tabungan'],['Telepon keluarga','Quality time'],['Tepati janji','Konsisten']].forEach((l,k)=>l.forEach(x=>{const j=d.a[k].indexOf('');if(j>=0&&!d.a[k].includes(x))d.a[k][j]=x}));save();draw()}));
+}
+function recap(app){
+ const mon=(new Date().getDay()+6)%7,week=[0,1,2,3,4,5,6].map(i=>key(ago(mon-i))),now=key(new Date());
+ const dot=(day,label)=>el('div','dot'+(d.log[day]?' on':'')+(day==now?' now':''),label);
+ const w=el('div','card',null,el('h2','','Minggu ini'),el('p','',week.filter(x=>d.log[x]).length+' dari 7 hari latihan'),el('div','week',null,...week.map((x,i)=>dot(x,'SSRKJSM'[i]))));
+ daily().forEach(({k,j,id})=>w.append(el('div','row',null,el('span','',d.a[k][j]),el('b','',week.filter(x=>(d.log[x]||[]).includes(id)).length+'/7'))));
+ const t=new Date();t.setDate(1);t.setMonth(t.getMonth()+month);
+ const cal=el('div','week');
+ for(let i=0;i<(t.getDay()+6)%7;i++)cal.append(el('span'));
+ const n=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();
+ for(let i=1;i<=n;i++)cal.append(dot(key(new Date(t.getFullYear(),t.getMonth(),i)),i));
+ app.append(el('h1','','Rekap'),w,el('div','card',null,el('h2','',t.toLocaleDateString('id',{month:'long',year:'numeric'})),cal,el('p','',null,btn('Sebelumnya','',()=>{month--;draw()}),' ',btn('Berikutnya','',()=>{month++;draw()}))));
+}
+function journal(app){
+ app.append(el('h1','','Jurnal'));
+ const days=Object.keys(d.j).sort().reverse();
+ days.forEach(k=>{const v=d.j[k];app.append(el('div','card',null,el('b','',new Date(k+'T00:00').toLocaleDateString('id',{weekday:'long',day:'numeric',month:'long'})),...[['Ngapain',v.a],['Belajar',v.b],['Besok',v.c]].map(([l,x])=>el('p','',null,el('span','mute',l+': '),x||'-'))))});
+ if(!days.length)app.append(el('p','mute','Belum ada catatan. Ketuk "Tutup hari ini" di tab Hari ini.'));
+}
+function draw(){
+ const app=$('app');app.innerHTML='';[today,board,recap,journal][tab](app);
+ const n=$('nav');n.innerHTML='';
+ ['Hari ini','Papan','Rekap','Jurnal'].forEach((x,i)=>n.append(btn(x,i==tab?'sel':'',()=>{tab=i;draw();scrollTo(0,0)})));
+}
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
