@@ -4,23 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plan 2027</title>
-<meta name="theme-color" content="#a4491f">
+<meta name="theme-color" content="#fbe0cb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#34201a" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Perencana tujuan tahunan dengan papan 9x9, tindakan harian, hitung mundur, rekap minggu dan bulan, serta jurnal malam. Warna hangat dan kartu membulat.">
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Figtree:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:linear-gradient(160deg,#fbe0cb,#fbf3ee 45%,#e8e1f7);--card:#ffffffcc;--ink:#2b1c17;--mute:#806b62;--acc:#a4491f;--line:#e4d3ca;--solid:#fff8f3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:linear-gradient(160deg,#3b2117,#181213 45%,#221b33);--card:#ffffff12;--ink:#fbeee6;--mute:#b9a49a;--acc:#f0a577;--line:#ffffff24;--solid:#2a1e1b;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:linear-gradient(160deg,#3b2117,#181213 45%,#221b33);--card:#ffffff12;--ink:#fbeee6;--mute:#b9a49a;--acc:#f0a577;--line:#ffffff24;--solid:#2a1e1b;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg) fixed;color:var(--ink);font-family:Figtree,system-ui,sans-serif}
+body{margin:0;min-height:100vh;background:var(--bg) fixed;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
 main{max-width:500px;margin:auto;padding:18px 16px 96px}
-h1,h2,.serif{font-family:Newsreader,Georgia,serif}
-h1{margin:0 0 14px;font-size:2.1rem}
+h1,h2,.serif{font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
+h1{letter-spacing:-.02em;margin:0 0 14px;font-size:2.1rem}
 h2{margin:22px 0 8px;font-size:1.25rem}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
@@ -37,7 +38,7 @@ button{cursor:pointer;background:var(--card);border:1px solid var(--line);border
 #grid.all{gap:5px}.blk{gap:1px}
 .c{aspect-ratio:1;padding:4px;border-radius:14px;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line;background:color-mix(in srgb,var(--h) 22%,var(--solid));font-size:.92rem;line-height:1.2}
 .th{background:var(--h);color:#2b1c17;font-weight:700}
-.mid{background:var(--ink);color:var(--solid);font-family:Newsreader,Georgia,serif}
+.mid{background:var(--acc);color:var(--solid);font-weight:700}
 .done{background:var(--acc);color:var(--solid)}
 .all .c{font-size:clamp(7px,1.8vw,10px);padding:1px;border-radius:4px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
