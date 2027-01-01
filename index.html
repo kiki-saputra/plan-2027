@@ -134,6 +134,9 @@ dialog label{display:block;margin-bottom:6px}
 @keyframes toastOut{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,8px)}}
 @keyframes confettiFly{0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(var(--rot)) scale(.4)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.mission{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.mission .row{flex:1;min-width:0;border:0;overflow-wrap:anywhere}
+.mission button{font-size:13px;padding:9px 12px}
 </style>
 </head>
 <body>
@@ -144,8 +147,23 @@ dialog label{display:block;margin-bottom:6px}
 <script>
 const KEY='plan2027',THEME_KEY='plan2027-theme',$=i=>document.getElementById(i);
 const names=['Kebiasaan','Target','Skill','Kurangin','Pengalaman','Duit','Hubungan','Bangga'];
-const defaultData=()=>({title:'Plan 2027 gua',t:[...names],a:names.map(()=>Array(8).fill('')),c:names.map(()=>Array(8).fill(false)),h:names.map(()=>Array(8).fill(false)),log:{},j:{},date:'2027-12-31',why:''});
-let d=defaultData();
+const defaultData=()=>({title:'Menuju Jepang 2027',t:[...names],a:names.map(()=>Array(8).fill('')),c:names.map(()=>Array(8).fill(false)),h:names.map(()=>Array(8).fill(false)),log:{},j:{},date:'2027-12-31',why:''});
+const missions=[
+ [2,'Pelajari 10 kosakata','Kotoba'],
+ [2,'Tulis 1 kalimat bahasa Jepang'],
+ [5,'Catat pengeluaran hari ini','sakukita'],
+ [5,'Sisihkan uang untuk Jepang']
+];
+function seed(plan){
+ for(const [k,label] of missions){
+  const slot=plan.a[k].findIndex((a,j)=>!a&&!plan.c[k][j]&&!plan.h[k][j]);
+  if(slot<0||plan.a.flat().includes(label))continue;
+  plan.a[k][slot]=label;
+  plan.h[k][slot]=true;
+ }
+ return plan;
+}
+let d=seed(defaultData());
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.a)d=s}catch(e){}
 d.h=d.h||names.map(()=>Array(8).fill(false));d.log=d.log||{};d.j=d.j||{};d.date=d.date||'2027-12-31';d.why=d.why||'';
 const hue=['#f2b28c','#e9967a','#c9b2ee','#f0c3a0','#e6a9b8','#d9c58b','#b9cbb0','#aebfe3'];
@@ -382,6 +400,18 @@ function openShareModal(){
   box.append(el('div','btn-row',null,btn('Simpan PNG','',savePng),btn('Bagikan','wide',doShare)),el('p',''),btn('Tutup','',close));
  });
 }
+function simulatorCard(){
+ const card=el('div','card');
+ let status='Coba atur gaji dan biaya hidup untuk satu bulan di Jepang.';
+ try{
+  const sim=JSON.parse(localStorage.getItem('kiki5'));
+  if(sim&&Number.isInteger(sim.m))status=sim.place+' · '+sim.m+' dari 60 bulan simulasi';
+ }catch{}
+ card.append(el('h2','','Japan Life Simulator'),el('p','mute',status),
+ btn('Buka simulasi','wide',()=>location.assign('simulator.html')));
+ return card;
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)draw()});
 function today(app,animate){
  const now=key(new Date()),got=d.log[now]||[],list=daily();
  const left=Math.max(0,Math.ceil((new Date(d.date+'T00:00')-new Date(now+'T00:00'))/864e5));
@@ -397,7 +427,9 @@ function today(app,animate){
  app.append(el('div','head-row',null,el('h1','','Halo, Kiki'),gear),
   el('div','card',null,el('div','mute','Tujuanmu'),el('h2','',d.title),el('p','mute',d.why),el('p','',left+' hari lagi, '+done+'/'+filled+' aksi selesai'),bar,el('p'),btn('Ubah tujuan','',editGoal)),
   el('div','card',null,streakNum,' hari beruntun',el('div','mute',Object.keys(d.log).length+' hari latihan total')));
- const box=el('div','card',null,el('h2','','Aksi hari ini '+list.filter(x=>got.includes(x.id)).length+'/'+list.length));
+ const box=el('div','card',null,el('h2','','Misi hari ini '+list.filter(x=>got.includes(x.id)).length+'/'+list.length));
+ const next=list.find(x=>!got.includes(x.id));
+ if(list.length)box.append(el('p','mute',next?'Mulai dari sini · '+d.a[next.k][next.j]:'Selesai semua! Catat ceritamu di Jurnal.'));
  list.forEach(({k,j,id})=>{
   const c=el('input');c.type='checkbox';c.checked=got.includes(id);
   if(id===justChecked&&c.checked)c.classList.add('just-checked');
@@ -409,11 +441,21 @@ function today(app,animate){
    if(allDone)burstConfetti(c);
    save();draw();
   };
-  box.append(el('label','row',null,c,el('div','txt',null,el('div',c.checked?'off':'',d.a[k][j]),el('div','mute',d.t[k]))));
+  const tool=missions.find(m=>m[1]===d.a[k][j])?.[2];
+  const row=el('div','mission');
+  row.append(el('label','row',null,c,el('div','txt',null,el('div',c.checked?'off':'',d.a[k][j]),el('div','mute',d.t[k]))));
+  if(tool)row.append(btn(tool==='Kotoba'?tool:'SakuKita','',()=>location.assign('https://kiki-saputra.github.io/'+tool+'/')));
+  box.append(row);
  });
  justChecked='';
  if(!list.length)box.append(el('p','mute','Buka tab Papan, ketuk sebuah aksi, lalu centang "Tindakan harian". Saran: cukup 3.'));
- app.append(box,btn('Tutup hari ini','wide',()=>editJournal(now)));
+ if(!list.length)box.append(btn('Tambah misi Jepang','wide',()=>{
+  seed(d);
+  if(!daily().length)return toast('Atur aksi harian di Papan. Slot Skill dan Duit mungkin penuh.');
+  save();draw();
+ }));
+ app.firstChild.after(box,simulatorCard());
+ app.append(btn('Tutup hari ini','wide',()=>editJournal(now)));
 }
 function board(app,animate){
  const gridChanged=animate||view!==lastView||all!==lastAll;
