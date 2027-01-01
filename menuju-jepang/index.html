@@ -27,8 +27,8 @@ h2{margin:22px 0 8px;font-size:1.25rem}
 .card h2:first-child{margin-top:4px}
 .head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
 .head-row h1{margin:0}
-.../icon-btn{width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
-.../icon-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn{width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.icon-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;transition:transform .22s var(--spring),background-color .22s var(--ease),border-color .22s var(--ease),box-shadow .22s var(--ease),opacity .2s var(--ease);-webkit-tap-highlight-color:transparent}
 button:hover{border-color:color-mix(in srgb,var(--acc) 35%,var(--line));box-shadow:0 4px 12px color-mix(in srgb,var(--ink) 8%,transparent)}
@@ -423,7 +423,7 @@ function today(app,animate){
  const curStreak=streak(),streakNum=el('span','big serif',curStreak);
  if(lastStreak>=0&&curStreak>lastStreak)streakNum.classList.add('pop-once');
  lastStreak=curStreak;
- const gear=el('button','../icon-btn');gear.setAttribute('aria-label','Pengaturan');gear.title='Pengaturan & Data';gear.innerHTML=gearSvg;gear.onclick=openSettings;
+ const gear=el('button','icon-btn');gear.setAttribute('aria-label','Pengaturan');gear.title='Pengaturan & Data';gear.innerHTML=gearSvg;gear.onclick=openSettings;
  app.append(el('div','head-row',null,el('h1','','Halo, Kiki'),gear),
   el('div','card',null,el('div','mute','Tujuanmu'),el('h2','',d.title),el('p','mute',d.why),el('p','',left+' hari lagi, '+done+'/'+filled+' aksi selesai'),bar,el('p'),btn('Ubah tujuan','',editGoal)),
   el('div','card',null,streakNum,' hari beruntun',el('div','mute',Object.keys(d.log).length+' hari latihan total')));
